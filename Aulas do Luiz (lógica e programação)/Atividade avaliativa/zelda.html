@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Lenda do Reino Perdido</title>
+<link rel="stylesheet" href="style.css">d
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #17251c;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    color: #f5d76e;
+    margin-bottom: 15px;
+}
+
+#painel {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin: 15px;
+    font-size: 18px;
+}
+
+canvas {
+    background: #477d43;
+    border: 5px solid #b58b4b;
+    max-width: 100%;
+    image-rendering: pixelated;
+}
+
+p {
+    margin: 15px;
+    color: #ddd;
+}
+
+button {
+    background: #c99b45;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚔️ A Lenda do Reino Perdido</h1>
+
+<div id="painel">
+    <span>❤️ Vida: <b id="vida">3</b></span>
+    <span>💎 Cristais: <b id="cristais">0</b>/3</span>
+</div>
+
+<canvas id="jogo" width="640" height="480"></canvas>
+
+<p>
+    Movimentação: WASD ou setas do teclado<br>
+    Ataque: ESPAÇO
+</p>
+
+<button onclick="reiniciar()">Reiniciar jogo</button>
+
+<script>
+const canvas = document.getElementById("jogo");
+const ctx = canvas.getContext("2d");
+
+const tamanho = 32;
+
+let jogador;
+let inimigos;
+let baus;
+let cristais;
+let portal;
+let teclas = {};
+let venceu = false;
+let perdeu = false;
+let tempoAtaque = 0;
+let invencivel = 0;
+
+const mapa = [
+"####################",
+"#..................#",
+"#..##..............#",
+"#..................#",
+"#......###.........#",
+"#..................#",
+"#..#...............#",
+"#..#.......##......#",
+"#..................#",
+"#.............#....#",
+"#.............#....#",
+"#..................#",
+"#....##............#",
+"#..................#",
+"####################"
+];
+
+function reiniciar() {
+    jogador = {
+        x: 60,
+        y: 60,
+        velocidade: 3,
+        vida: 3,
+        direcao: "baixo"
+    };
+
+    inimigos = [
+        {x: 280, y: 160, vida: 1},
+        {x: 450, y: 300, vida: 1},
+        {x: 180, y: 380, vida: 1}
+    ];
+
+    baus = [
+        {x: 160, y: 110, aberto: false},
+        {x: 480, y: 110, aberto: false},
+        {x: 350, y: 350, aberto: false}
+    ];
+
+    cristais = 0;
+    portal = {x: 570, y: 420};
+
+    venceu = false;
+    perdeu = false;
+    teclas = {};
+
+    atualizarPainel();
+}
+
+function atualizarPainel() {
+    document.getElementById("vida").textContent = jogador.vida;
+    document.getElementById("cristais").textContent = cristais;
+}
+
+function parede(x, y) {
+    let coluna = Math.floor(x / tamanho);
+    let linha = Math.floor(y / tamanho);
+
+    return mapa[linha]?.[coluna] === "#";
+}
+
+function colisao(x, y) {
+    return (
+        parede(x, y) ||
+        parede(x + 22, y) ||
+        parede(x, y + 22) ||
+        parede(x + 22, y + 22)
+    );
+}
+
+document.addEventListener("keydown", e => {
+    teclas[e.key.toLowerCase()] = true;
+
+    if (e.code === "Space") {
+        atacar();
+        e.preventDefault();
+    }
+});
+
+document.addEventListener("keyup", e => {
+    teclas[e.key.toLowerCase()] = false;
+});
+
+function atacar() {
+    if (tempoAtaque > 0 || venceu || perdeu) return;
+
+    tempoAtaque = 15;
+
+    let alcance = {
+        cima: [0, -32],
+        baixo: [0, 32],
+        esquerda: [-32, 0],
+        direita: [32, 0]
+    };
+
+    let [dx, dy] = alcance[jogador.direcao];
+
+    inimigos = inimigos.filter(inimigo => {
+        let distancia = Math.hypot(
+            inimigo.x - (jogador.x + dx),
+            inimigo.y - (jogador.y + dy)
+        );
+
+        return distancia > 38;
+    });
+}
+
+function atualizar() {
+    if (venceu || perdeu) return;
+
+    let dx = 0;
+    let dy = 0;
+
+    if (teclas["arrowup"] || teclas["w"]) dy = -1;
+    if (teclas["arrowdown"] || teclas["s"]) dy = 1;
+    if (teclas["arrowleft"] || teclas["a"]) dx = -1;
+    if (teclas["arrowright"] || teclas["d"]) dx = 1;
+
+    if (dx !== 0 || dy !== 0) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+            jogador.direcao = dx > 0 ? "direita" : "esquerda";
+        } else {
+            jogador.direcao = dy > 0 ? "baixo" : "cima";
+        }
+    }
+
+    let nx = jogador.x + dx * jogador.velocidade;
+    let ny = jogador.y + dy * jogador.velocidade;
+
+    if (!colisao(nx, jogador.y)) jogador.x = nx;
+    if (!colisao(jogador.x, ny)) jogador.y = ny;
+
+    if (tempoAtaque > 0) tempoAtaque--;
+    if (invencivel > 0) invencivel--;
+
+    // Abrir baús
+    baus.forEach(bau => {
+        if (
+            !bau.aberto &&
+            Math.hypot(jogador.x - bau.x, jogador.y - bau.y) < 30
+        ) {
+            bau.aberto = true;
+            cristais++;
+            atualizarPainel();
+        }
+    });
+
+    // Movimento dos inimigos
+    inimigos.forEach(inimigo => {
+        let dx = jogador.x - inimigo.x;
+        let dy = jogador.y - inimigo.y;
+        let distancia = Math.hypot(dx, dy);
+
+        if (distancia < 130 && distancia > 0) {
+            let nx = inimigo.x + dx / distancia * 0.7;
+            let ny = inimigo.y + dy / distancia * 0.7;
+
+            if (!colisao(nx, inimigo.y)) inimigo.x = nx;
+            if (!colisao(inimigo.x, ny)) inimigo.y = ny;
+        }
+
+        if (
+            Math.hypot(jogador.x - inimigo.x, jogador.y - inimigo.y) < 24 &&
+            invencivel === 0
+        ) {
+            jogador.vida--;
+            invencivel = 90;
+            atualizarPainel();
+
+            if (jogador.vida <= 0) perdeu = true;
+        }
+    });
+
+    // Portal final
+    if (
+        cristais >= 3 &&
+        Math.hypot(jogador.x - portal.x, jogador.y - portal.y) < 30
+    ) {
+        venceu = true;
+    }
+}
+
+function desenhar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Mapa
+    mapa.forEach((linha, y) => {
+        [...linha].forEach((bloco, x) => {
+            ctx.fillStyle = bloco === "#" ? "#345b35" : "#659b50";
+            ctx.fillRect(x * tamanho, y * tamanho, tamanho, tamanho);
+
+            if (bloco === ".") {
+                ctx.fillStyle = "#75a65b";
+                ctx.fillRect(x * tamanho + 5, y * tamanho + 5, 3, 3);
+            }
+        });
+    });
+
+    // Portal
+    ctx.fillStyle = cristais >= 3 ? "#42e5f5" : "#555";
+    ctx.beginPath();
+    ctx.arc(portal.x, portal.y, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Baús
+    baus.forEach(bau => {
+        ctx.fillStyle = bau.aberto ? "#75502e" : "#d99b32";
+        ctx.fillRect(bau.x, bau.y, 24, 20);
+        ctx.fillStyle = "#f5d76e";
+        ctx.fillRect(bau.x + 9, bau.y + 5, 6, 6);
+    });
+
+    // Inimigos
+    inimigos.forEach(inimigo => {
+        ctx.fillStyle = "#a52c45";
+        ctx.fillRect(inimigo.x, inimigo.y, 24, 24);
+
+        ctx.fillStyle = "white";
+        ctx.fillRect(inimigo.x + 5, inimigo.y + 6, 4, 4);
+        ctx.fillRect(inimigo.x + 15, inimigo.y + 6, 4, 4);
+    });
+
+    // Jogador
+    if (invencivel === 0 || Math.floor(invencivel / 6) % 2 === 0) {
+        ctx.fillStyle = "#2466d1";
+        ctx.fillRect(jogador.x, jogador.y, 24, 24);
+
+        ctx.fillStyle = "#f2c99a";
+        ctx.fillRect(jogador.x + 4, jogador.y - 7, 16, 12);
+
+        ctx.fillStyle = "#f4d34e";
+        ctx.fillRect(jogador.x + 2, jogador.y - 10, 20, 5);
+    }
+
+    // Espada
+    if (tempoAtaque > 0) {
+        ctx.fillStyle = "#eeeeee";
+
+        let posicoes = {
+            cima: [jogador.x + 8, jogador.y - 25],
+            baixo: [jogador.x + 8, jogador.y + 24],
+            esquerda: [jogador.x - 25, jogador.y + 8],
+            direita: [jogador.x + 24, jogador.y + 8]
+        };
+
+        ctx.fillRect(...posicoes[jogador.direcao], 9, 9);
+    }
+
+    // Mensagens
+    if (venceu || perdeu) {
+        ctx.fillStyle = "rgba(0,0,0,0.8)";
+        ctx.fillRect(70, 180, 500, 110);
+
+        ctx.fillStyle = "#f5d76e";
+        ctx.font = "bold 28px Arial";
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            venceu ? "VOCÊ VENCEU!" : "FIM DE JOGO!",
+            320, 225
+        );
+
+        ctx.font = "16px Arial";
+        ctx.fillText(
+            venceu ? "O reino foi salvo!" : "Tente novamente!",
+            320, 260
+        );
+    }
+}
+
+function loop() {
+    atualizar();
+    desenhar();
+    requestAnimationFrame(loop);
+}
+
+reiniciar();
+loop();
+</script>
+
+</body>
+</html>

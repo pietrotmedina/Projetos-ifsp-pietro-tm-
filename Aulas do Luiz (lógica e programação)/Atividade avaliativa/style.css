@@ -1,0 +1,186 @@
+
+/* =========================
+   CONFIGURAÇÕES GERAIS
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top, #355c42, #14251c 75%);
+    color: #f8e7b0;
+    font-family: Georgia, serif;
+    text-align: center;
+    padding: 35px 15px;
+}
+
+/* =========================
+   TÍTULO
+========================= */
+
+h1 {
+    color: #f5d76e;
+    font-size: 38px;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+
+    text-shadow:
+        3px 3px 0 #714b1e,
+        0 0 15px #e6b84b;
+}
+
+/* =========================
+   PAINEL DE STATUS
+========================= */
+
+#painel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+
+    max-width: 640px;
+    margin: 0 auto 18px;
+    padding: 15px;
+
+    background: linear-gradient(
+        135deg,
+        #3e3020,
+        #70512b
+    );
+
+    border: 3px solid #d9ad50;
+    border-radius: 12px;
+
+    box-shadow:
+        0 5px 15px #0008,
+        inset 0 0 10px #f5d76e33;
+}
+
+#painel span {
+    font-size: 19px;
+    font-weight: bold;
+    color: #fff0c2;
+}
+
+#painel b {
+    color: #f5d76e;
+    font-size: 23px;
+}
+
+/* =========================
+   ÁREA DO JOGO
+========================= */
+
+canvas {
+    display: block;
+    margin: auto;
+
+    width: 640px;
+    max-width: 100%;
+    height: auto;
+
+    border: 6px solid #d9ad50;
+    border-radius: 8px;
+
+    box-shadow:
+        0 0 0 5px #51371d,
+        0 0 30px #000b,
+        0 0 25px #e0b34a55;
+
+    image-rendering: pixelated;
+}
+
+/* =========================
+   INSTRUÇÕES
+========================= */
+
+p {
+    margin: 25px auto;
+    line-height: 1.8;
+    color: #e9d9ad;
+    font-size: 16px;
+}
+
+/* =========================
+   BOTÃO
+========================= */
+
+button {
+    background: linear-gradient(
+        135deg,
+        #f5d76e,
+        #bd812c
+    );
+
+    color: #392512;
+    border: 3px solid #ffe8a0;
+    border-radius: 10px;
+
+    padding: 14px 30px;
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.3s;
+
+    box-shadow: 0 5px 0 #704719;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(
+        135deg,
+        #fff0a0,
+        #e4a943
+    );
+
+    box-shadow: 0 8px 0 #704719;
+}
+
+button:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #704719;
+}
+
+/* =========================
+   RESPONSIVIDADE
+========================= */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 20px 8px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    #painel {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    #painel span {
+        font-size: 14px;
+    }
+
+    #painel b {
+        font-size: 18px;
+    }
+
+    canvas {
+        border-width: 4px;
+    }
+
+    p {
+        font-size: 14px;
+    }
+}
